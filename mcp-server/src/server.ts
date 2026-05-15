@@ -1,5 +1,4 @@
 import { Server } from '@modelcontextprotocol/sdk/server/index.js'
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import {
   CallToolRequestSchema,
   GetPromptRequestSchema,
@@ -31,7 +30,6 @@ export class MCPServer {
   }
 
   private setupHandlers() {
-    // Tool handlers
     this.server.setRequestHandler(ListToolsRequestSchema, async () => {
       return await this.getTools()
     })
@@ -40,7 +38,6 @@ export class MCPServer {
       return await this.handleToolCall(request)
     })
 
-    // Prompt handlers
     this.server.setRequestHandler(ListPromptsRequestSchema, async () => {
       return await this.getPrompts()
     })
@@ -71,9 +68,7 @@ export class MCPServer {
     }
 
     try {
-      // Validate arguments using the tool's schema
       const validatedArgs = tool.argsSchema.parse(request.params.arguments)
-      // Call the tool handler
       return await tool.handler(validatedArgs)
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -116,9 +111,7 @@ export class MCPServer {
     try {
       const args = request.params.arguments || {}
       const validatedArgs = prompt.argsSchema.parse(args)
-
       const result = await prompt.handler(validatedArgs)
-
       return {
         description: result.description,
         messages: result.messages,
@@ -138,7 +131,8 @@ export class MCPServer {
     this.promptRegistry.register(prompt)
   }
 
-  async connect(transport: StdioServerTransport) {
-    await this.server.connect(transport)
+  // Accept any transport type
+  async connect(transport: { start?(): Promise<void> } & object) {
+    await this.server.connect(transport as never)
   }
 }
