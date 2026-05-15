@@ -19,7 +19,7 @@ export const parentZipCodeTabulationAreaSQL = `
 
 export const ZipCodeTabulationAreaConfig: GeographySeedConfig = {
   url: (context: GeographyContext) =>
-    `https://api.census.gov/data/${context.year}/geoinfo?get=NAME,SUMLEVEL,GEO_ID,INTPTLAT,INTPTLON,ZCTA&for=zip%20code%20tabulation%20area:*`,
+    `https://api.census.gov/data/${context.year}/geoinfo?get=NAME,SUMLEVEL,GEO_ID,INTPTLAT,INTPTLON,ZCTA&for=zip%20code%20tabulation%20area:*&key=${process.env.CENSUS_API_KEY || ""}`,
   table: 'geographies',
   conflictColumn: 'ucgid_code',
   beforeSeed: async (

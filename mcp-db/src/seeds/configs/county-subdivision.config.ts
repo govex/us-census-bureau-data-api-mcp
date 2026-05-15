@@ -27,7 +27,7 @@ const __dirname = path.dirname(__filename)
 
 export const CountySubdivisionConfig: MultiStateGeographySeedConfig = {
   urlGenerator: (context: GeographyContext, stateCode: string) =>
-    `https://api.census.gov/data/${context.year}/geoinfo?get=NAME,SUMLEVEL,GEO_ID,STATE,COUNTY,COUSUB,INTPTLAT,INTPTLON&for=county%20subdivision:*&in=state:${stateCode}`,
+    `https://api.census.gov/data/${context.year}/geoinfo?get=NAME,SUMLEVEL,GEO_ID,STATE,COUNTY,COUSUB,INTPTLAT,INTPTLON&for=county%20subdivision:*&in=state:${stateCode}&key=${process.env.CENSUS_API_KEY || ""}`,
   table: 'geographies',
   conflictColumn: 'ucgid_code',
   requiresStateIteration: true,

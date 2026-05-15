@@ -26,7 +26,7 @@ export const componentAssignmentSQL = `
 `
 
 export const DatasetConfig: SeedConfig = {
-  url: 'https://api.census.gov/data/',
+  url: `https://api.census.gov/data/?key=${process.env.CENSUS_API_KEY || ''}`,
   table: 'datasets',
   conflictColumn: 'dataset_id',
   dataPath: 'dataset',

@@ -26,7 +26,7 @@ const __dirname = path.dirname(__filename)
 
 export const PlaceConfig: GeographySeedConfig = {
   url: (context: GeographyContext) =>
-    `https://api.census.gov/data/${context.year}/geoinfo?get=NAME,SUMLEVEL,GEO_ID,STATE,PLACE,INTPTLAT,INTPTLON&for=place:*`,
+    `https://api.census.gov/data/${context.year}/geoinfo?get=NAME,SUMLEVEL,GEO_ID,STATE,PLACE,INTPTLAT,INTPTLON&for=place:*&key=${process.env.CENSUS_API_KEY || ""}`,
   table: 'geographies',
   conflictColumn: 'ucgid_code',
   beforeSeed: async (
