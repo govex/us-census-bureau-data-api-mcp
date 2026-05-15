@@ -1,0 +1,11 @@
+# Copy this file to terraform.tfvars and fill in your values
+# DO NOT commit terraform.tfvars to git - it contains secrets
+
+aws_region = "us-east-1"
+
+# Get a free Census API key at: https://api.census.gov/data/key_signup.html
+census_api_key = "YOUR_CENSUS_API_KEY"
+
+# Make up any long random string - your team will use this to connect
+# Generate one by running: openssl rand -hex 32
+mcp_api_key = "YOUR_RANDOM_SECRET_STRING"
