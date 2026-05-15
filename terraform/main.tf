@@ -192,6 +192,17 @@ resource "aws_db_subnet_group" "main" {
   subnet_ids = [aws_subnet.private_a.id, aws_subnet.private_b.id]
 }
 
+resource "aws_db_parameter_group" "main" {
+  name   = local.name
+  family = "postgres16"
+
+  parameter {
+    name         = "rds.force_ssl"
+    value        = "0"
+    apply_method = "pending-reboot"
+  }
+}
+
 resource "aws_db_instance" "main" {
   identifier        = local.name
   engine            = "postgres"
@@ -205,6 +216,7 @@ resource "aws_db_instance" "main" {
 
   db_subnet_group_name   = aws_db_subnet_group.main.name
   vpc_security_group_ids = [aws_security_group.rds.id]
+  parameter_group_name   = aws_db_parameter_group.main.name
 
   skip_final_snapshot = true
   deletion_protection = false
@@ -218,15 +230,25 @@ resource "aws_db_instance" "main" {
 resource "aws_secretsmanager_secret" "app" {
   name                    = "${local.name}/env"
   recovery_window_in_days = 0
+
+  lifecycle {
+    create_before_destroy = true
+  }
 }
 
 resource "aws_secretsmanager_secret_version" "app" {
   secret_id = aws_secretsmanager_secret.app.id
   secret_string = jsonencode({
-    DATABASE_URL   = "postgresql://mcp_user:${random_password.db.result}@${aws_db_instance.main.address}:5432/mcp_db"
+    DATABASE_URL   = "postgresql://mcp_user:${random_password.db.result}@${aws_db_instance.main.address}:5432/mcp_db?sslmode=disable"
     CENSUS_API_KEY = var.census_api_key
     MCP_API_KEY    = var.mcp_api_key
   })
+}
+
+# Look up the full secret ARN (including random suffix) after creation
+data "aws_secretsmanager_secret" "app" {
+  name       = aws_secretsmanager_secret.app.name
+  depends_on = [aws_secretsmanager_secret.app]
 }
 
 # ---------------------------------------------------------------
@@ -257,7 +279,7 @@ resource "aws_iam_role_policy" "ecs_secrets" {
     Statement = [{
       Effect   = "Allow"
       Action   = ["secretsmanager:GetSecretValue"]
-      Resource = [aws_secretsmanager_secret.app.arn]
+      Resource = ["${data.aws_secretsmanager_secret.app.arn}*"]
     }]
   })
 }
@@ -309,9 +331,9 @@ resource "aws_ecs_task_definition" "app" {
     }]
 
     secrets = [
-      { name = "DATABASE_URL",   valueFrom = "${aws_secretsmanager_secret.app.arn}:DATABASE_URL::" },
-      { name = "CENSUS_API_KEY", valueFrom = "${aws_secretsmanager_secret.app.arn}:CENSUS_API_KEY::" },
-      { name = "MCP_API_KEY",    valueFrom = "${aws_secretsmanager_secret.app.arn}:MCP_API_KEY::" }
+      { name = "DATABASE_URL",   valueFrom = "${data.aws_secretsmanager_secret.app.arn}:DATABASE_URL::" },
+      { name = "CENSUS_API_KEY", valueFrom = "${data.aws_secretsmanager_secret.app.arn}:CENSUS_API_KEY::" },
+      { name = "MCP_API_KEY",    valueFrom = "${data.aws_secretsmanager_secret.app.arn}:MCP_API_KEY::" }
     ]
 
     logConfiguration = {

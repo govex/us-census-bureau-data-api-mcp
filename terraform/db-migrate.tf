@@ -17,8 +17,8 @@ resource "aws_ecs_task_definition" "db_migrate" {
     environment = []
 
     secrets = [
-      { name = "DATABASE_URL", valueFrom = "${aws_secretsmanager_secret.app.arn}:DATABASE_URL::" },
-      { name = "CENSUS_API_KEY", valueFrom = "${aws_secretsmanager_secret.app.arn}:CENSUS_API_KEY::" }
+      { name = "DATABASE_URL", valueFrom = "${data.aws_secretsmanager_secret.app.arn}:DATABASE_URL::" },
+      { name = "CENSUS_API_KEY", valueFrom = "${data.aws_secretsmanager_secret.app.arn}:CENSUS_API_KEY::" }
     ]
 
     logConfiguration = {
