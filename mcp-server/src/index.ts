@@ -33,6 +33,13 @@ function createMCPServer() {
 }
 
 const httpServer = http.createServer(async (req, res) => {
+  // Health check must be before auth - load balancer doesn't send API key
+  if (req.method === 'GET' && req.url === '/health') {
+    res.writeHead(200, { 'Content-Type': 'application/json' })
+    res.end(JSON.stringify({ status: 'ok' }))
+    return
+  }
+
   // Simple API key check - if MCP_API_KEY is set, require it
   if (API_KEY) {
     const authHeader = req.headers['authorization']
@@ -44,17 +51,10 @@ const httpServer = http.createServer(async (req, res) => {
     }
   }
 
-  // Health check endpoint - used by the load balancer
-  if (req.method === 'GET' && req.url === '/health') {
-    res.writeHead(200, { 'Content-Type': 'application/json' })
-    res.end(JSON.stringify({ status: 'ok' }))
-    return
-  }
-
   // MCP endpoint
   if (req.url === '/mcp') {
     const transport = new StreamableHTTPServerTransport({
-      sessionIdGenerator: undefined, // stateless - new session per request
+      sessionIdGenerator: undefined,
     })
 
     res.on('close', () => {
