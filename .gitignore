@@ -23,3 +23,8 @@ tmp/
 
 # System files
 .DS_Store
+# Terraform local state (we use remote S3 backend now)
+terraform.tfstate
+terraform.tfstate.backup
+terraform.tfstate.local-backup-*
+.terraform/
