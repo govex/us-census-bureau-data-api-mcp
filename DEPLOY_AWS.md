@@ -253,7 +253,7 @@ aws ecs register-task-definition \
 
 Then `aws ecs update-service ...` again to use the new revision.
 
-> **Planned improvement:** This whole dance goes away once images are tagged by git SHA (Terraform passes the tag as a variable, every deploy creates a new task definition revision automatically). Tracked as a known cleanup.
+> **Planned improvement:** This will be improved once images are tagged by git SHA (Terraform passes the tag as a variable, every deploy creates a new task definition revision automatically). Tracked as a known cleanup.
 
 ---
 
@@ -324,11 +324,11 @@ For why the architecture looks the way it does (the longer-form gotchas about RD
 
 ---
 
-## Team access (Govex-specific)
+## Team access (GovEx-specific)
 
-> The rest of this document is general — anyone with a suitable AWS account can use it. This section is specific to the Govex deployment of Census MCP.
+> The rest of this document is general, anyone with a suitable AWS account can use it. This section is specific to the GovEx deployment of Census MCP.
 
-The Govex deployment of Census MCP lives in the Govex AWS account. Team members access it via the **`Govex_Analytics`** IAM group, which has:
+The GovEx deployment of Census MCP lives in the GovEx AWS account. Team members access it via the **`Govex_Analytics`** IAM group, which has:
 
 - Read/write access to `s3://census-mcp-tf-state` (Terraform state bucket for DCRegs, OpenContext, and Census MCPs)
 - Permissions to manage the underlying AWS resources (Lambda, ECS, RDS, etc.)
@@ -341,4 +341,4 @@ aws iam add-user-to-group --group-name Govex_Analytics --user-name
 
 If you cloned this repo before the state migration to S3 (May 2026), delete any local `terraform/terraform.tfstate` file and run `terraform init` to pull the shared state from S3.
 
-The deployed Census MCP URL and other operational details (owner, on-call, last deploy SHA) are tracked in the internal MCP servers registry in the **AI & Data Products** shared Google Drive folder. Ask in the team channel if you can't find it.
+The deployed Census MCP URL, other operational details, and future updates are tracked in the internal MCP servers registry in the **AI & Data Products** shared Google Drive folder. Ask in the team channel if you can't find it.
